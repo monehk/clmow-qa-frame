@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><title>QA 390x844 phone frame</title><style>html,body{margin:0;background:#222;color:#eee;font:12px/1.5 monospace}#r{padding:8px;white-space:pre-wrap}#f{display:block;margin:0 auto;width:390px;height:844px;border:0;background:#fff}</style></head><body><div id="r">loading...</div><iframe id="f"></iframe><script>
+var q = new URLSearchParams(location.search);
+var u = q.get('u') || '/';
+var f = document.getElementById('f');
+var r = document.getElementById('r');
+function report() {
+  var out = ['FRAME 390x844', 'target: ' + u];
+  try {
+    var w = f.contentWindow, d = f.contentDocument;
+    out.push('innerWidth x innerHeight: ' + w.innerWidth + ' x ' + w.innerHeight);
+    var dw = d.documentElement.scrollWidth, cw = d.documentElement.clientWidth;
+    out.push('documentElement scrollWidth / clientWidth: ' + dw + ' / ' + cw);
+    out.push('horizontal overflow: ' + (dw > cw + 1 ? 'YES' : 'NO'));
+    out.push('body scrollWidth: ' + d.body.scrollWidth);
+    var imgs = d.querySelectorAll('header img, .site-header img, [class*=logo] img, header svg');
+    for (var i = 0; i < Math.min(imgs.length, 6); i++) {
+      var im = imgs[i], b = im.getBoundingClientRect();
+      out.push('logo[' + i + '] alt=' + (im.getAttribute('alt') || '-') + ' class=' + (im.getAttribute('class') || '-') + ' natural=' + (im.naturalWidth || 'svg') + 'x' + (im.naturalHeight || '-') + ' css=' + Math.round(b.width) + 'x' + Math.round(b.height) + ' src=' + (im.currentSrc || im.getAttribute('src') || '-'));
+    }
+    var bad = [];
+    var all = d.querySelectorAll('body *');
+    for (var j = 0; j < all.length; j++) {
+      var el = all[j], bb = el.getBoundingClientRect();
+      if (bb.width > 0 && bb.right > cw + 1) { bad.push(el.tagName + '.' + (el.getAttribute('class') || '-') + ' right=' + Math.round(bb.right)); }
+    }
+    out.push('overflowing elements: ' + (bad.slice(0, 8).join(' | ') || 'none'));
+    out.push('title: ' + d.title);
+  } catch (e) { out.push('error: ' + e.message); }
+  r.textContent = out.join('\n');
+}
+f.addEventListener('load', function () { setTimeout(report, 1500); });
+f.src = u;
+</script></body></html>
